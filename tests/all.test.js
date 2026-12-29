@@ -48,3 +48,4 @@ test("the cost to a reader is worked out from the official numbers", () => {
   assert.match(cost("car"), /\$725 less/); assert.match(cost("apps"), /\$175 less/); assert.match(cost("seguide"), /\$967 more/); assert.match(cost("retire"), /\$3,000 of 2026/);
 });
 test("the draft tells search engines who checked it", () => { const m = JSON.parse(S.sanityDraft(S.pack("designers", "scorp"), "Dana", "2027-01-04T12:00:00Z", D).mutations[0].createIfNotExists.markup); assert.equal(m.reviewedBy.name, "Dana"); assert.equal(m.lastReviewed, "2027-01-04"); assert.equal(m.expires, "2027-12-31"); });
+test("every label an article can get has its own style on the page", () => { const css = read("index.html").split("</style>")[0]; for (const d of [READ_ON, "2027-01-01", "2027-11-01"]) for (const a of C.list(ARTICLES, d)) assert.match(css, new RegExp(`\\.${a.state}[,{]`), a.state); });
