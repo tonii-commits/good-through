@@ -1,0 +1,1 @@
+{ "mcpServers": { "good-through": { "command": "node", "args": ["mcp/server.js"] } } }

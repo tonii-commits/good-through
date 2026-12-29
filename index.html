@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Through</title>
+<meta name="description" content="Finds articles with old tax numbers, writes the fix, and holds it until a tax expert approves. An unofficial sample built for Collective.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffd400' d='M3 4h26v25H3z'/%3E%3Cpath d='M3 4h26v7H3z'/%3E%3C/svg%3E">
+<meta property="og:title" content="Good Through">
+<meta property="og:description" content="On January 1, nine of ten tax articles go out of date. This finds them, writes the fix, and waits for a tax expert.">
+<meta property="og:image" content="https://tonii-commits.github.io/good-through/img/preview.webp">
+<style>
+@font-face{font-family:'Atkinson Hyperlegible Next';src:url(fonts/atkinson.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{--ink:#000;--soft:#4a4a4a;--line:#d9d9d9;--sun:#ffd400;--red:#c81e1e;--green:#136b3a;--wash:#f5f5f5}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font:400 18px/1.55 'Atkinson Hyperlegible Next',Arial,sans-serif;color:var(--ink);background:#fff}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}
+button,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #005fcc;outline-offset:3px;border-radius:4px}
+.w{max-width:1120px;margin:0 auto;padding:0 28px}
+h1{font-size:clamp(38px,5.6vw,68px);line-height:1.04;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.12;font-weight:800;letter-spacing:-.018em;text-wrap:balance}
+h3{font-size:19px;line-height:1.35;font-weight:700}
+.lead{font-size:20px;max-width:33em;margin-top:14px;color:var(--soft)}
+section.w{padding-top:84px}
+[hidden]{display:none!important}
+
+.top{display:grid;grid-template-columns:1fr 292px;gap:64px;align-items:center;padding:56px 0 48px}
+.top p{font-size:21px;max-width:30em;margin-top:22px;color:var(--soft)}
+.name{font-weight:800;font-size:20px;padding:22px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;align-items:baseline}
+.name span{font-weight:400;font-size:16px;color:var(--soft)}
+.cal{perspective:900px}
+.leaf{background:var(--sun);text-align:center;padding:0 0 20px;position:relative;transform-origin:50% 0;box-shadow:0 5px 0 #d9b400,0 10px 0 #b89900}
+.leaf:before{content:"";display:block;height:30px;background:var(--ink)}
+.leaf b{display:block;font-size:26px;font-weight:700;padding-top:14px}
+.leaf strong{display:block;font-size:138px;line-height:1;font-weight:800;letter-spacing:-.05em;font-variant-numeric:lining-nums}
+.leaf i{font-style:normal;font-size:20px}
+.tear{animation:tear .42s cubic-bezier(.3,.8,.4,1)}
+@keyframes tear{from{transform:rotateX(-88deg)}to{transform:none}}
+.days{display:grid;grid-template-columns:1fr 1fr;margin-top:30px;border:2px solid var(--ink)}
+.days button{background:#fff;border:0;padding:11px 4px;font-weight:700;font-size:16.5px;cursor:pointer}
+.days button+button{border-left:2px solid var(--ink)}
+.days [aria-pressed=true]{background:var(--ink);color:#fff}
+
+.rows{border-top:3px solid var(--ink);margin-top:0}
+.row{border-bottom:1px solid var(--line)}
+.row>button{width:100%;text-align:left;background:none;border:0;cursor:pointer;display:grid;grid-template-columns:148px 1fr 24px;gap:24px;align-items:center;padding:17px 0}
+.row>button:hover h3{text-decoration:underline;text-underline-offset:3px}
+.row p{font-size:17px;color:var(--soft)}
+.tag{display:inline-block;font-weight:700;font-size:15.5px;line-height:1.2;padding:6px 11px;white-space:nowrap;justify-self:start}
+.wrong{background:var(--red);color:#fff}.old{background:var(--ink);color:#fff}.soon{background:var(--sun)}.ok{box-shadow:inset 0 0 0 2px var(--green);color:var(--green)}
+.row svg{transition:transform .18s}.row [aria-expanded=true] svg{transform:rotate(180deg)}
+.more{padding:2px 48px 28px 172px}
+.pair{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);margin-bottom:12px}
+.pair div{padding:14px 18px}.pair div+div{border-left:1px solid var(--line);background:#fffbe0}
+.pair small,.k{display:block;font-size:15px;color:var(--soft);margin-bottom:2px}
+.pair p{color:var(--ink);font-size:18px}
+.cost{margin:0 0 18px!important;font-size:17px;color:var(--ink)!important}
+.pair .copy{margin-top:10px}
+.copy{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:16.5px}
+.under{display:flex;justify-content:space-between;gap:20px 40px;align-items:flex-start;margin-top:22px}.under .fine{margin:0}.under .btn{flex:none}
+.more .note{margin:0 0 20px!important;color:var(--ink)!important;max-width:40em}
+.more .links{margin-top:14px}
+.fine{font-size:16px;color:var(--soft);margin-top:18px;max-width:46em}
+
+.desk{display:grid;grid-template-columns:330px 1fr;margin-top:32px;border:2px solid var(--ink)}
+.desk>*{min-width:0}
+.set{padding:26px;border-right:2px solid var(--ink);background:var(--wash)}
+label,.lab{display:block;font-weight:700;font-size:17px;margin-bottom:7px}
+select,textarea{width:100%;background:#fff;border:1.5px solid #767676;padding:10px 12px;border-radius:0}
+select{height:48px}
+.set>*+label,.set>*+.lab{margin-top:22px}
+.two{display:grid;grid-template-columns:1fr 1fr;border:1.5px solid #767676;background:#fff}
+.two button{border:0;background:none;padding:10px 4px;cursor:pointer;font-size:17px}.two button+button{border-left:1.5px solid #767676}
+.two [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
+.set .fine{margin-top:20px}
+.tabs{display:flex;border-bottom:2px solid var(--ink);overflow-x:auto}
+.tabs button{border:0;background:none;padding:15px 20px;font-weight:700;font-size:17px;cursor:pointer;white-space:nowrap}
+.tabs [aria-selected=true]{background:var(--sun)}
+.out{padding:24px 26px 26px;min-width:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}.bar .two{width:210px}.bar .two button{padding:6px 4px;font-size:16px}
+mark{background:none;color:var(--red);font-weight:700;text-decoration:underline wavy 2px;text-underline-offset:4px}
+.show{border:1px solid var(--line);padding:30px 34px;min-height:352px}
+.show p+p{margin-top:12px}
+.pg h3{font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.018em;text-wrap:balance;max-width:16em}.pg .by{font-size:16px;color:var(--soft);margin:10px 0 18px}
+.pg .ans{font-size:21px;line-height:1.45;border-left:8px solid var(--sun);padding:4px 0 4px 18px;margin-bottom:16px}
+.pg h4{font-size:19px;margin-top:20px}.pg .go{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.pg .go b{background:var(--ink);color:#fff;padding:11px 18px}
+.pg .go span{font-size:16px;color:var(--soft)}
+.li{max-width:560px;margin:0 auto}.li .who{display:flex;gap:12px;align-items:center;margin-bottom:14px;line-height:1.3}.li .who i{width:46px;height:46px;background:var(--sun);flex:none}.li .who small{color:var(--soft);font-size:15px;display:block}
+.li .cards{margin:18px 0 0;display:flex;overflow-x:auto;gap:10px;padding-bottom:10px}.li .cards button{flex:0 0 236px}
+.em .subj{font-weight:700;font-size:20px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.vid{display:grid;grid-template-columns:200px 1fr;gap:30px;align-items:center}.vid .ph{background:var(--ink);color:#fff;aspect-ratio:9/16;padding:22px 16px;display:flex;flex-direction:column;justify-content:center;text-align:center;border-radius:20px}.vid .ph b{font-size:46px;line-height:1.05;color:var(--sun);font-weight:800;letter-spacing:-.02em}.vid h4{font-size:16px;color:var(--soft);font-weight:400}.vid h4:not(:first-child){margin-top:14px}
+#text{display:block;height:352px;resize:vertical;border:1px solid var(--line);padding:18px 20px;font-size:17.5px;line-height:1.5}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.cards button{border:1px solid var(--line);padding:0;background:none;cursor:pointer;display:block;line-height:0}
+.cards svg{width:100%;height:auto}
+.verdict{margin-top:16px;padding:14px 18px;border-left:8px solid var(--green);background:var(--wash)}
+.verdict.hold{border-color:var(--red)}
+.verdict ul{list-style:none;padding:0;margin-top:4px}.verdict li{margin-top:5px}
+.do{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px;align-items:center}
+.btn{background:var(--ink);color:#fff;border:2px solid var(--ink);padding:11px 20px;font-weight:700;cursor:pointer}
+.btn.b{background:#fff;color:var(--ink)}.btn:hover{background:#333}.btn.b:hover{background:var(--wash)}
+.btn:disabled{background:#e4e4e4;border-color:#e4e4e4;color:#5c5c5c;cursor:not-allowed}
+.done{margin-top:16px}.done pre{background:var(--ink);color:#fff;padding:18px 20px;font:15px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-height:290px;margin-top:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.steps{list-style:none;padding:0;margin-top:34px;display:grid;grid-template-columns:repeat(3,1fr);gap:34px 40px;counter-reset:s}
+.steps li{counter-increment:s;border-top:3px solid var(--ink);padding-top:14px}
+.steps:not(.plain) h3:before{content:counter(s) ". "}
+.steps p{margin-top:4px;font-size:17.5px;color:var(--soft)}
+.idea{background:var(--sun);padding:30px 34px;margin-top:44px;display:grid;grid-template-columns:auto 1fr;gap:12px 40px;align-items:center}
+.idea p{max-width:38em}
+
+.scroll{overflow-x:auto;margin-top:28px}
+table{border-collapse:collapse;width:100%;font-size:17px}
+th{text-align:left;font-weight:700;padding:10px 18px 10px 0;border-bottom:3px solid var(--ink);vertical-align:bottom}
+td{padding:14px 18px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.job td:first-child{width:40%;font-weight:700}
+footer{margin-top:76px;background:var(--ink);color:#fff;padding:46px 0 52px}
+footer h2{margin-bottom:10px}footer p{max-width:44em;margin-top:10px}footer .fine{color:#cfcfcf}
+
+@media(max-width:940px){.top{grid-template-columns:1fr 230px;gap:36px}.leaf strong{font-size:108px}.desk{grid-template-columns:1fr}.set{border-right:0;border-bottom:2px solid var(--ink)}.steps{grid-template-columns:1fr 1fr}.more{padding:2px 0 26px}}
+@media(max-width:680px){body{font-size:17px}.w{padding:0 18px}section.w{padding-top:62px}.top{grid-template-columns:1fr;padding:32px 0 36px;gap:30px}.top p,.lead{font-size:18.5px}
+.cal{display:grid;grid-template-columns:128px 1fr;gap:20px;align-items:center}.leaf{padding-bottom:10px}.leaf:before{height:16px}.leaf b{font-size:17px;padding-top:7px}.leaf strong{font-size:66px}.leaf i{font-size:15px}.days{margin:0;grid-template-columns:1fr}.days button+button{border-left:0;border-top:2px solid var(--ink)}
+.name span{display:none}.row>button{grid-template-columns:1fr 22px;gap:8px 14px}.tag{grid-column:1/-1}.pair{grid-template-columns:1fr}.pair div+div{border-left:0;border-top:1px solid var(--line)}
+.out{padding:18px}.set{padding:20px 18px}.show{padding:20px 18px}.pg h3{font-size:27px}.pg .ans{font-size:19px}.vid{grid-template-columns:1fr}.vid .ph{width:170px;margin:0 auto}.li .cards button{flex-basis:200px}.under{display:block}.under .btn{margin-top:16px}.cards{grid-template-columns:1fr 1fr}.tabs button{padding:13px 14px}#text{padding:14px;height:380px}
+.steps{grid-template-columns:1fr;gap:26px}.idea{grid-template-columns:1fr;padding:24px 20px}
+.job thead{display:none}.job tr,.job td{display:block}.job td{border:0;padding:0}.job td:first-child{width:auto;padding-top:16px}.job tr{border-bottom:1px solid var(--line);padding-bottom:16px}
+.plan thead{display:none}.plan tr{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 0;border-bottom:1px solid var(--line)}.plan td{border:0;padding:0;text-align:left}.plan td:nth-child(1){font-weight:700}.plan td:nth-child(2){grid-row:1;grid-column:2}.plan td:nth-child(3){grid-column:1/-1}.plan td.n{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="w">
+  <div class="name">Good Through<span>An unofficial sample for Collective, by Tonii Cruz</span></div>
+  <div class="top">
+    <div><h1 id="head" aria-live="polite"></h1><p id="sub"></p></div>
+    <div class="cal"><div class="leaf" id="leaf"><b></b><strong></strong><i></i></div>
+      <div class="days" role="group" aria-label="Pick a date"><button data-d="2026-12-28">December 28</button><button data-d="2027-01-01">January 1</button></div></div>
+  </div>
+</header>
+<main>
+<div class="w"><div class="rows" id="rows"></div>
+<div class="under"><p class="fine">None of the ten names a tax expert who checked it. I picked articles likely to quote a tax number, so this isn't a score for the whole blog. I read them on December 28, 2026, and some may be fixed by now.</p><button class="btn" id="all">Copy every fix</button></div></div>
+
+<section class="w"><h2>One answer from a tax expert becomes four pieces</h2>
+<p class="lead">Pick who it's for and look through the four tabs. Then put in an old number and see what happens.</p>
+<div class="desk">
+  <div class="set">
+    <label for="who">Who it's for</label><select id="who"></select>
+    <div class="lab" id="sl">How they're set up</div><div class="two" role="group" aria-labelledby="sl"><button data-s="llc">LLC</button><button data-s="scorp">S Corp</button></div>
+    <label for="note">What the tax expert said</label><textarea id="note" rows="5" maxlength="400"></textarea>
+    <p class="fine">This note is a sample I wrote. The drafts here use templates, so no AI runs on this page. In the workflow, Claude writes them and the same check reads them.</p>
+  </div>
+  <div><div class="tabs" role="tablist" aria-label="Pieces"></div>
+    <div class="out" role="tabpanel" aria-label="Draft"><div class="bar"><b id="what"></b><div class="two" role="group" aria-label="View"><button data-v="show">Preview</button><button data-v="edit">Edit words</button></div></div><div class="show" id="show"></div>
+      <textarea id="text" aria-label="Draft text" spellcheck="false"></textarea>
+      <div class="verdict" id="verdict" role="status"></div>
+      <div class="do"><button class="btn" id="yes">Approve as the tax expert</button><button class="btn b" id="oops">Put in an old number</button><button class="btn b" id="save" hidden>Download the cards</button></div>
+      <div class="done" id="done" hidden></div></div></div>
+</div></section>
+
+<section class="w"><h2>How it runs day to day</h2>
+<ol class="steps">
+  <li><h3>It reads the official pages</h3><p>Every morning it checks the IRS mileage page and the Social Security wage base.</p></li>
+  <li><h3>It lists what's affected</h3><p>If a number changed, Slack gets the new number and every article that uses the old one. A person confirms it.</p></li>
+  <li><h3>An expert drops in a note</h3><p>They type one or two sentences in Slack and say who it's for.</p></li>
+  <li><h3>Claude writes, the rules check</h3><p>Any piece with a number that can't be proven gets swapped for a plain version.</p></li>
+  <li><h3>The expert approves</h3><p>Only people on the list can. It's checked again that day, in case the draft sat over New Year's.</p></li>
+  <li><h3>It lands in Sanity as a draft</h3><p>It carries its source, who checked it and the last day it's good, right on the page. Someone still hits publish.</p></li>
+</ol>
+<div class="idea"><h2>The real fix</h2><p>Store each tax number once in Sanity and let articles point to it. Then January 1 is one change, not nine articles. The setup for that is <a href="https://github.com/tonii-commits/good-through/blob/main/sanity/schemas.js">in the code</a>.</p></div>
+</section>
+
+<section class="w"><h2>What to work on next, based on signups</h2>
+<p class="lead">Out-of-date pages go first. After that, it looks at who signs up, not just who visits. This traffic is made up to show how it sorts.</p>
+<div class="scroll"><table class="plan"><thead><tr><th>Page</th><th>Do this</th><th>Why</th><th class="n">Seen</th><th class="n">Clicks</th><th class="n">Google spot</th><th class="n">Signups</th><th class="n">Started using it</th></tr></thead><tbody id="plan"></tbody></table></div>
+<p class="fine">The real version comes from Search Console and your signup table. <a href="https://github.com/tonii-commits/good-through/blob/main/sql/pages.sql">Here's the BigQuery query</a>.</p></section>
+
+<section class="w"><h2>How it lines up with the job</h2>
+<div class="scroll"><table class="job"><thead><tr><th>What you asked for</th><th>What's here</th></tr></thead><tbody>
+<tr><td>Turn expert input into published content</td><td>A Slack note becomes a page, a LinkedIn post, an email and a video script, then a Sanity draft.</td></tr>
+<tr><td>Grow search and AI answers</td><td>One page per kind of customer, each with its own example and a short answer up top. It shows readers and search engines who checked it and when.</td></tr>
+<tr><td>Find what people are asking</td><td>A Claude skill reads call and webinar transcripts and lists the questions no article answers. It needs your transcripts to be useful.</td></tr>
+<tr><td>Measure through signup and activation</td><td>The BigQuery query and the list above. It also says when to merge or remove a page.</td></tr>
+<tr><td>Test offers and personalize by profession</td><td>Six professions, two business types and two buttons to test on each page. Pages with readers but no signups get flagged.</td></tr>
+<tr><td>Email, webinars and sales</td><td>The email and video script come from the same approved answer, and get the same check as the page.</td></tr>
+<tr><td>Claude tools for on-brand social posts</td><td>The cards follow brand rules kept in one file. Swap in your colors, type and logo there.</td></tr>
+<tr><td>Fact checks, tax review and freshness</td><td>That's the whole tool. On <span id="ev"></span> test lines, it held every bad one and passed every good one.</td></tr>
+</tbody></table></div></section>
+<section class="w"><h2>What I'd do in the first 30 days</h2>
+<ol class="steps plain">
+  <li><h3>Week one</h3><p>Fix the nine articles with your tax experts. Write down each page's clicks and signups first, so we can see what changed.</p></li>
+  <li><h3>Weeks two and three</h3><p>Move the tax numbers into Sanity. Run the Slack workflow with one expert and one profession.</p></li>
+  <li><h3>Week four</h3><p>Publish that first set and test the two buttons. Keep what brings signups and drop what doesn't.</p></li>
+</ol></section>
+</main>
+<footer><div class="w"><h2>What isn't connected yet</h2>
+<p>I ran the n8n workflow on my computer with stand-ins for Slack, Claude and Sanity. It hasn't touched your accounts, and only these ten articles are loaded. It checks numbers, the 1099-K rule and one common form mix-up. It doesn't check dates, state rules or plain-word advice, so a tax expert still reads everything.</p>
+<p>I built this with Claude Code. If you think it could help, I'd love to talk. <a href="https://www.linkedin.com/in/toniicruz">Message me on LinkedIn</a> or <a href="https://github.com/tonii-commits/good-through">look at the code</a>.</p>
+<p class="fine">Not affiliated with Collective, and not tax advice.</p></div></footer>
+<script src="facts.js?v=3"></script><script src="articles.js?v=3"></script>
+<script>window.FACTS=FACTS;window.SOURCES=SOURCES</script>
+<script src="check.js?v=3"></script><script src="studio.js?v=3"></script><script src="cards.js?v=3"></script><script src="measure.js?v=3"></script>
+<script>
+const $=(s)=>document.querySelector(s),$$=(s)=>[...document.querySelectorAll(s)],esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const day=(d)=>new Date(d+"T12:00:00Z").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric",timeZone:"UTC"});
+const TODAY=new Date().toLocaleDateString("en-CA"),WORDS=["None","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten"],JAN="2027-01-01";
+let date=TODAY>=JAN?JAN:READ_ON,open="1099k";
+const TAG={wrong:"Wrong now",old:"Out of date",soon:"Until Dec 31",add:"Add 2027",ok:"Still good"};
+function short(a){
+  if(a.state==="ok")return "Nothing on it changes on January 1.";
+  const l=a.lines.find((x)=>x.state===a.state);
+  if(a.short&&date<JAN||a.short&&a.state==="wrong"||a.id==="apps")return esc(a.short);
+  return esc(l.says)+(l.claim.cancelled?" That plan was cancelled.":l.claim.form?" That's the wrong form.":a.state==="soon"?` It goes to ${l.next}.`:a.state==="add"?` 2027 is ${l.now}.`:` It's ${l.now} now.`);
+}
+function detail(a){
+  return a.lines.map((l,i)=>{
+    const src=l.source?`<a href="${l.source.url}">${esc(l.source.name)}</a>`:"",nx=l.nextSource&&l.nextSource.url!==l.source.url?` and <a href="${l.nextSource.url}">${esc(l.nextSource.name)}</a>`:"";
+    const fix=CHECK.fix(l),cost=CHECK.cost(l);
+    return `<div class="pair"><div><small>${esc(l.where)}</small><p>${esc(l.says)}</p></div><div><small>${fix?"Change it to":"What to do"}</small><p>${fix?esc(fix):"No change needed."}</p>${src?`<small style="margin:6px 0 0">${src}${date<JAN?nx:""}</small>`:""}${fix?`<button class="copy" data-copy="${a.id}:${i}">Copy this fix</button>`:""}</div></div>`+(cost?`<p class="cost">${esc(cost)}</p>`:"")+(l.note?`<p class="note">${esc(l.note)}</p>`:"");
+  }).join("")+`<p class="links"><a href="${a.url}">Open the article</a>. Last updated ${day(a.updated)}.</p>`;
+}
+function draw(tear){
+  const all=CHECK.list(ARTICLES,date),n=CHECK.count(ARTICLES,date),jan=date>=JAN;
+  $("#head").textContent=jan?`On January 1, ${WORDS[n].toLowerCase()} of these ten tax articles need a fix.`:`${WORDS[n]} of these ten tax articles need a fix today.`;
+  $("#sub").textContent=jan?"Readers will be filing for 2026 and planning for 2027 at the same time. Four more Collective articles only have the 2026 number.":"I read ten Collective articles and checked them against the IRS and Social Security. Click January 1 to see what happens then.";
+  const d=new Date(date+"T12:00:00Z"),L=$("#leaf");L.children[0].textContent=d.toLocaleString("en-US",{month:"long",timeZone:"UTC"});L.children[1].textContent=d.getUTCDate();L.children[2].textContent=d.getUTCFullYear();
+  if(tear){L.classList.remove("tear");void L.offsetWidth;L.classList.add("tear")}
+  $$(".days button").forEach((b)=>b.setAttribute("aria-pressed",b.dataset.d===date));
+  $("#rows").innerHTML=all.map((a)=>`<div class="row"><button aria-expanded="${open===a.id}" aria-controls="m-${a.id}" data-id="${a.id}"><span class="tag ${a.state}">${TAG[a.state]}</span><span><h3>${esc(a.title)}</h3><p>${short(a)}</p></span><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 8l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button><div class="more" id="m-${a.id}" ${open===a.id?"":"hidden"}>${detail(a)}</div></div>`).join("");
+}
+async function copy(text,b){const was=b.textContent;try{await navigator.clipboard.writeText(text);b.textContent="Copied"}catch{const t=document.createElement("textarea");t.value=text;document.body.append(t);t.select();b.textContent=document.execCommand("copy")?"Copied":"Couldn't copy";t.remove()}setTimeout(()=>{b.textContent=was},1600)}
+const ticket=(a,l)=>`${a.title}\n${a.url}\nWhere: ${l.where}\nNow: ${l.says}\nChange it to: ${CHECK.fix(l)}\nSource: ${[l.source,l.nextSource].filter(Boolean).map((s)=>s.url).filter((u,i,x)=>x.indexOf(u)===i).join(" ")}`;
+$("#all").onclick=(e)=>{const seen=CHECK.list(ARTICLES,READ_ON);copy("Have a tax expert approve each one before it goes live.\n\n"+seen.flatMap((a)=>a.lines.filter((l)=>CHECK.fix(l)).map((l)=>ticket(a,l))).join("\n\n"),e.target)};
+$("#rows").onclick=(e)=>{const cp=e.target.closest("[data-copy]");if(cp){const [id,i]=cp.dataset.copy.split(":"),a=CHECK.article(ARTICLES.find((x)=>x.id===id),READ_ON);copy(ticket(a,a.lines[i]),cp);return}const b=e.target.closest("button[data-id]");if(!b)return;open=open===b.dataset.id?null:b.dataset.id;draw();$(`button[data-id="${b.dataset.id}"]`).focus()};
+$$(".days button").forEach((b)=>b.onclick=()=>{if(date===b.dataset.d)return;date=b.dataset.d;draw(true)});
+
+const TABS={page:"Web page",linkedin:"LinkedIn",email:"Email",video:"Video script"};
+let tab="page",setup="llc",view="show",approved=false,kit,texts;
+$("#who").innerHTML=Object.entries(STUDIO.PEOPLE).map(([k,p])=>`<option value="${k}">${p.many}</option>`).join("");$("#note").value=STUDIO.NOTE;
+const checkDay=()=>TODAY>READ_ON?TODAY:READ_ON;
+function make(){kit=STUDIO.pack($("#who").value,setup,$("#note").value);texts={...kit.pieces};approved=false;$("#done").hidden=true;
+  desk()}
+const cards=()=>`<div class="cards">${kit.cards.map((c,i)=>`<button data-c="${i}" aria-label="Download card ${i+1}">${CARDS.card(c,i,4,"Source: IRS").svg}</button>`).join("")}</div>`;
+// Draws each piece the way a reader would see it. Anything on hold is underlined in red.
+function preview(t,bad){
+  const safe=(s)=>{let h=esc(s);for(const w of new Set(bad.map((f)=>esc(f.words))))if(w)h=h.split(w).join(`<mark>${w}</mark>`);return h},parts=t.split(/\n\n+/).filter(Boolean),p=(s)=>`<p>${safe(s)}</p>`,HEAD=/^(What |From our|Filing for)/;
+  if(tab==="page"){const [h,a,...r]=parts;return `<div class="pg"><h3>${safe(h||"")}</h3><p class="by">${approved?`Checked by a tax expert on ${day(checkDay())}. Good through ${day(kit.goodThrough)}.`:"Waiting for a tax expert to check it."}</p><p class="ans">${safe(a||"")}</p>${r.map((s)=>{const [x,...y]=s.split("\n");return y.length&&HEAD.test(x)?`<h4>${safe(x)}</h4>${p(y.join(" "))}`:p(s)}).join("")}<div class="go"><b>${esc(kit.buttons[0])}</b><span>Test it against "${esc(kit.buttons[1])}"</span></div></div>`}
+  if(tab==="linkedin")return `<div class="li"><div class="who"><i></i><div><b>Your brand</b><small>LinkedIn post</small></div></div>${parts.map(p).join("")}${cards()}</div>`;
+  if(tab==="email"){const [s,...r]=parts;return `<div class="em"><p class="subj">${safe((s||"").replace(/^Subject: /,""))}</p>${r.map((x)=>p(x.replace("{{first_name}}","Alex"))).join("")}</div>`}
+  const b=Object.fromEntries(parts.map((s)=>{const [x,...y]=s.split("\n");return [x,y.join(" ").replace(/"/g,"")]}));
+  return `<div class="vid"><div class="ph"><b>${safe(b["On screen"]||"")}</b></div><div>${Object.entries(b).filter(([k])=>k!=="On screen").map(([k,v])=>`<h4>${safe(k)}</h4>${p(v)}`).join("")}</div></div>`}
+function desk(){
+  $(".tabs").innerHTML=Object.entries(TABS).map(([k,v])=>`<button role="tab" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}" data-t="${k}">${v}</button>`).join("");
+  $$("[data-s]").forEach((b)=>b.setAttribute("aria-pressed",b.dataset.s===setup));$$("[data-v]").forEach((b)=>b.setAttribute("aria-pressed",b.dataset.v===view));$("#save").hidden=tab!=="linkedin";$("#text").hidden=view!=="edit";$("#show").hidden=view!=="show";$("#what").textContent=view==="edit"?"Change anything":"How a reader sees it";
+  if($("#text").value!==texts[tab])$("#text").value=texts[tab];judge()}
+function judge(){
+  const each=Object.entries(texts).map(([k,t])=>[k,CHECK.checkDraft(t,checkDay())]),r=each.find(([k])=>k===tab)[1],held=each.filter(([,x])=>!x.ok).map(([k])=>TABS[k].toLowerCase()),v=$("#verdict");
+  $("#show").innerHTML=preview(texts[tab],r.findings);
+  v.className="verdict"+(r.ok?"":" hold");
+  v.innerHTML=r.ok?`<b>${r.matched?`${r.matched===1?"The number matches":r.matched===2?"Both numbers match":`All ${r.matched} numbers match`} the IRS.`:"No tax numbers in this one."}</b>${held.length?` Still on hold: ${held.join(", ")}.`:""}`:`<b>On hold.</b><ul>${r.findings.slice(0,4).map((f)=>`<li><b>${esc(f.words)}</b>: ${esc(f.why)}${f.source?` <a href="${f.source.url}">Source</a>`:""}</li>`).join("")}</ul>`;
+  $("#yes").disabled=held.length>0}
+$("#who").onchange=make;$("#note").oninput=make;$$("[data-s]").forEach((b)=>b.onclick=()=>{setup=b.dataset.s;make()});$$("[data-v]").forEach((b)=>b.onclick=()=>{view=b.dataset.v;desk()});
+$(".tabs").onclick=(e)=>{const b=e.target.closest("[data-t]");if(b){tab=b.dataset.t;desk();$(`[data-t=${tab}]`).focus()}};
+$(".tabs").onkeydown=(e)=>{const k=Object.keys(TABS),i=k.indexOf(tab)+({ArrowRight:1,ArrowLeft:-1}[e.key]||0);if(k[i]&&k[i]!==tab){tab=k[i];desk();$(`[data-t=${tab}]`).focus()}};
+$("#text").oninput=(e)=>{texts[tab]=e.target.value;approved=false;$("#done").hidden=true;judge()};
+$("#oops").onclick=()=>{texts[tab]=texts[tab].includes("76.5 cents")?texts[tab].replace("76.5 cents","70 cents"):kit.pieces[tab].replace("76.5 cents","70 cents");approved=false;$("#done").hidden=true;desk()};
+$("#yes").onclick=()=>{const m=STUDIO.sanityDraft({...kit,pieces:texts},"Sample tax expert",new Date().toISOString(),checkDay()).mutations[0].createIfNotExists;const {body,markup,...rest}=m;
+  approved=true;desk();$("#done").hidden=false;$("#done").innerHTML=`<b>Approved.</b> This is what would be saved as a draft in Sanity. Good through ${day(m.goodThrough)}.<pre tabindex="0" aria-label="Sanity draft">${esc(JSON.stringify({_id:rest._id,title:rest.title,answer:rest.answer,goodThrough:rest.goodThrough,approvedBy:rest.approvedBy,sources:rest.sources.map((s)=>s.url),body:`${body.length} blocks`,linkedin:rest.linkedin.slice(0,60)+"...",buttons:rest.buttons,markup:JSON.parse(markup)},null,2))}</pre>`};
+let fontUrl;
+async function font(){if(fontUrl!==undefined)return fontUrl;try{const b=await (await fetch("fonts/atkinson.woff2")).blob();fontUrl=await new Promise((r)=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}catch{fontUrl=""}return fontUrl}
+async function png(i){
+  const {svg}=CARDS.card(kit.cards[i],i,4,"Source: IRS",await font()),im=new Image();
+  await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)});await new Promise((r)=>setTimeout(r,120));
+  const c=document.createElement("canvas");[c.width,c.height]=CARDS.BRAND.size;c.getContext("2d").drawImage(im,0,0);
+  const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=`${kit.slug}-card-${i+1}.png`;a.click()}
+$("#show").onclick=(e)=>{const b=e.target.closest("[data-c]");if(b)png(+b.dataset.c)};
+$("#save").onclick=async()=>{for(let i=0;i<4;i++){await png(i);await new Promise((r)=>setTimeout(r,250))}};
+$("#plan").innerHTML=MEASURE.plan(MEASURE.SAMPLE).map((r)=>`<tr><td>${r.page}</td><td><b>${r.act}</b></td><td>${r.why}</td><td class="n">${r.views.toLocaleString()}</td><td class="n">${r.clicks.toLocaleString()}</td><td class="n">${r.position}</td><td class="n">${r.signups}</td><td class="n">${r.activated}</td></tr>`).join("");
+$("#ev").textContent="68";
+draw();make();
+</script>
+</body>
+</html>
